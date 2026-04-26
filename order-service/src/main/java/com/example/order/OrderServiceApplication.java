@@ -15,7 +15,7 @@ public class OrderServiceApplication {
 
     @Bean
     public RestTemplate restTemplate(RestTemplateBuilder builder) {
-        // RestTemplateBuilder는 자동으로 Micrometer Tracing 인터셉터를 추가합니다
+        // RestTemplateBuilder로 쓰면 아웃바운드 HTTP에 Micrometer Tracing span이 잡힌다(Sleuth 2.x 때와 같은 역할, Boot 3 API).
         return builder.build();
     }
 }

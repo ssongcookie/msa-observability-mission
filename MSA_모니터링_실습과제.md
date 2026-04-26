@@ -1,5 +1,8 @@
 # 🔍 MSA 모니터링 실습 과제: "범인은 누구인가?"
 
+> **강의 자료 / 구글 검색과의 정합성**  
+> 옛날 예제에 나오는 **Spring Cloud Sleuth**는 **Spring Boot 2.x** 전후에서 많이 쓰였습니다. **Spring Boot 3.x**는 **Sleuth 대신 Micrometer Tracing**을 쓰는 것이 정석입니다(OTel·Jaeger·Zipkin 등은 **트레이스를 어디로 보내고 어떤 UI로 볼지**에 대한 선택). 이 실습 프로젝트는 **Boot 3 + Micrometer Tracing(Brave) + Zipkin**으로 동작합니다.
+
 ## 📌 과제 개요
 
 당신은 e-커머스 시스템의 DevOps 엔지니어입니다. 새벽 3시, 긴급 장애 알람이 울렸습니다.
@@ -77,6 +80,7 @@ docker-compose ps
 - **Grafana**: http://localhost:3000 (admin/admin)
 - **Zipkin**: http://localhost:9411
 - **Prometheus**: http://localhost:9090
+- **Loki API**: http://localhost:3100 (조회는 Grafana Explore에서 수행)
 
 ---
 
@@ -124,8 +128,7 @@ docker-compose ps
 
 1. **Grafana 접속 및 데이터소스 설정**
    - http://localhost:3000 접속 (admin/admin)
-   - Configuration → Data Sources → Add Prometheus
-   - URL: http://prometheus:9090
+   - **Connection → Data sources**에서 **Prometheus**가 **이미 있으면**(URL: `http://prometheus:9090`) **추가 없이** 사용하면 됩니다. 없다면 **Add new data source → Prometheus**로 추가하고, URL: `http://prometheus:9090`
 
 2. **필수 패널 구성** (New Dashboard 생성)
    
@@ -196,7 +199,37 @@ docker-compose ps
 
 4. **Loki를 통한 로그 조회 (선택)**
    - Grafana → Explore → Loki 선택
-   - Query: `{job="order-service"} |= "TraceId"` 
+   - 이 프로젝트는 **콘솔에 TraceId(16진)가 포함**됩니다. Zipkin에서 복사한 **실제 TraceId**로 찾는 것이 확실합니다.  
+     예: `{job="order-service"} |~ "여기에TraceId붙여넣기"`  
+   - 로그 JSON 필드가 아니라 **한 줄에 찍힌 hex 문자열**이므로, `|= "TraceId"`처럼 **고정 문구**로는 안 잡힐 수 있습니다.
+
+### 📘 Loki 빠른 사용법 (필수 개념)
+
+- **Loki**: 로그를 인덱싱 최소화 방식으로 저장하는 로그 백엔드
+- **Promtail**: Docker 컨테이너 로그를 수집해 Loki로 전달하는 에이전트
+- **Grafana Explore**: Loki 로그를 실제로 조회/필터링하는 UI
+
+기본 LogQL 예시:
+
+```logql
+# 3개 서비스 전체 로그
+{job=~"order-service|payment-service|inventory-service"}
+
+# 특정 서비스 에러 로그
+{job="payment-service"} |= "ERROR"
+
+# 에러 원인 키워드 찾기
+{job="payment-service"} |= "PAYMENT GATEWAY TIMEOUT"
+
+# TraceId 기반 요청 단위 추적 (가장 중요)
+{job=~"order-service|payment-service|inventory-service"} |~ "a1b2c3d4e5f6g7h8"
+```
+
+실전 순서:
+1. Zipkin에서 실패 Trace 클릭 → `traceId` 복사
+2. Grafana Explore에서 Loki 선택
+3. 위 TraceId 쿼리 실행
+4. `order-service → payment-service → inventory-service` 순 로그 흐름 확인
 
 ### ✅ 제출 자료
 1. **TraceId**: (실제로 에러가 발생한 요청의 TraceId)
@@ -221,7 +254,7 @@ docker-compose ps
 ```markdown
 # 장애 보고서
 
-**보고일시**: 2024-XX-XX
+**보고일시**: 2026-XX-XX
 **작성자**: [이름]
 
 ## 1. 장애 개요
@@ -265,8 +298,9 @@ docker-compose ps
 
 - [Spring Boot Actuator 공식 문서](https://docs.spring.io/spring-boot/docs/current/reference/html/actuator.html)
 - [Micrometer 공식 문서](https://micrometer.io/docs)
-- [OpenTelemetry Java 가이드](https://opentelemetry.io/docs/instrumentation/java/)
+- [OpenTelemetry with Spring(자동 계측·대안 경로; 본 실습은 Micrometer+Brave+Zipkin)](https://opentelemetry.io/docs/languages/java/automatic/)
 - [Zipkin 튜토리얼](https://zipkin.io/pages/quickstart)
+- [Loki 공식 문서](https://grafana.com/docs/loki/latest/)
 - [Prometheus 쿼리 가이드](https://prometheus.io/docs/prometheus/latest/querying/basics/)
 
 ---

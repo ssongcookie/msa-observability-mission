@@ -1,5 +1,11 @@
 # MSA 모니터링 실습 환경
 
+## Spring Boot 3.x와 분산 추적 (강의 / 자료 대비)
+
+- **Spring Boot 2.x** 시절에는 **Spring Cloud Sleuth**가 흔한 선택이었고, 수업 자료·블로그 예제에 Sleuth가 남아 있을 수 있습니다.
+- **Spring Boot 3.x**부터는 Sleuth는 더 이상 쓰지 않고, **Micrometer Tracing**이 사실상의 표준이며, OpenTelemetry(OTel)로 내보내는 방식이 널리 쓰입니다.
+- **이 저장소**는 **Micrometer Tracing + Brave(브리지) + Zipkin(수집/조회 UI)** 구성입니다. Zipkin이 붙는 것은 “구형 Sleuth”가 아니라, Boot 3에서도 그대로 쓰는 **백엔드/내보내기**에 해당합니다. OTel Collector·Jaeger로 바꾸는 것은 **대안 아키텍처**이지, 이 프로젝트의 코드가 틀린 것은 아닙니다.
+
 ## 🏗️ 프로젝트 구조
 
 ```
@@ -122,6 +128,36 @@ http://localhost:3000 (admin/admin)
 4. Visualization 선택
 ```
 
+### Loki (Grafana에서 로그 조회)
+```
+Loki API: http://localhost:3100
+조회 UI: Grafana Explore (http://localhost:3000)
+
+Loki는 "로그 저장소", Promtail은 "로그 수집기" 역할을 합니다.
+이 프로젝트에서는 order/payment/inventory 컨테이너 로그가 Loki로 수집됩니다.
+
+Grafana에서 확인:
+1. Explore 진입
+2. Data source: Loki 선택
+3. 시간 범위 Last 15m 이상으로 설정
+4. 아래 LogQL 예시로 조회
+```
+
+주요 LogQL 예시:
+```logql
+# 전체 서비스 로그
+{job=~"order-service|payment-service|inventory-service"}
+
+# 결제 서비스 에러 로그
+{job="payment-service"} |= "ERROR"
+
+# 실패 원인 키워드 조회
+{job="payment-service"} |= "PAYMENT GATEWAY TIMEOUT"
+
+# Zipkin에서 복사한 TraceId로 3개 서비스 상관관계 추적
+{job=~"order-service|payment-service|inventory-service"} |~ "a1b2c3d4e5f6g7h8"
+```
+
 ### 로그 조회 (Docker)
 ```bash
 # TraceId로 검색
@@ -164,7 +200,10 @@ RAM을 최소 4GB 이상으로 설정
 
 - [Spring Boot Actuator](https://docs.spring.io/spring-boot/docs/current/reference/html/actuator.html)
 - [Micrometer](https://micrometer.io/docs)
+- [Spring Boot 3.2: Micrometer Tracing](https://docs.spring.io/spring-boot/docs/3.2.12/reference/htmlsingle/#actuator.micrometer-tracing)
+- [OpenTelemetry with Spring](https://opentelemetry.io/docs/languages/java/automatic/)
 - [Zipkin](https://zipkin.io/)
+- [Loki](https://grafana.com/oss/loki/)
 - [Prometheus](https://prometheus.io/docs/prometheus/latest/querying/basics/)
 - [Grafana](https://grafana.com/docs/)
 

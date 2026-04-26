@@ -1,7 +1,8 @@
+// Spring Boot 3.x: 분산 추적은 Micrometer Tracing(+ Brave/OTel)이 표준이며, Spring Cloud Sleuth는 Boot 2.x 시절 구성에 가깝습니다.
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '3.2.0'
-    id 'io.spring.dependency-management' version '1.1.4'
+    id 'org.springframework.boot' version '3.2.12'
+    id 'io.spring.dependency-management' version '1.1.6'
 }
 
 group = 'com.example'
@@ -20,12 +21,9 @@ dependencies {
     // Micrometer - Prometheus
     implementation 'io.micrometer:micrometer-registry-prometheus'
     
-    // Distributed Tracing - Micrometer Tracing
+    // Micrometer Tracing(Brave) → Zipkin(레거시 강의의 Sleuth가 아님, Boot 3 정석 경로)
     implementation 'io.micrometer:micrometer-tracing-bridge-brave'
     implementation 'io.zipkin.reporter2:zipkin-reporter-brave'
-    
-    // Logging
-    implementation 'net.logstash.logback:logstash-logback-encoder:7.4'
     
     // Lombok
     compileOnly 'org.projectlombok:lombok'

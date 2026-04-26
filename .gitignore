@@ -1,11 +1,40 @@
-HELP.md
+### 빌드 도구 (Gradle) ###
 .gradle
 build/
 !gradle/wrapper/gradle-wrapper.jar
-!**/src/main/**/build/
-!**/src/test/**/build/
 
-### STS ###
+### 빌드 도구 (Maven - 혹시 모를 대비) ###
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+### 프로젝트 로그 및 임시 파일 ###
+*.log
+logs/
+temp/
+tmp/
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+# 개인 설정 파일 제외
+.idea/libraries/
+.idea/modules.xml
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/shelf/
+
+### STS / Eclipse ###
 .apt_generated
 .classpath
 .factorypath
@@ -14,24 +43,19 @@ build/
 .springBeans
 .sts4-cache
 bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
-
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-out/
-!**/src/main/**/out/
-!**/src/test/**/out/
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
 
 ### VS Code ###
 .vscode/
+*.code-workspace
+
+### 기타 시스템 파일 ###
+.DS_Store
+Thumbs.db
+desktop.ini
+
+### 환경 설정 (보안 주의!) ###
+# DB 정보나 API 키가 포함된 파일은 반드시 제외해야 합니다.
+*.properties
+*.yml
+# 단, 기본 설정 샘플은 포함하고 싶다면 아래처럼 관리하세요.
+# !src/main/resources/application.properties
