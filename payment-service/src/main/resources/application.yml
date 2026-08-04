@@ -1,0 +1,54 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: payment-service
+
+# Actuator 설정
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 1.0
+    propagation:
+      type: W3C  # W3C Trace Context 표준 사용
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_URL:http://localhost:9411}/api/v2/spans
+
+# 로깅 설정
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level [%X{traceId}/%X{spanId}] %logger{36} - %msg%n"
+  level:
+    root: INFO
+    com.example: DEBUG
+    io.micrometer.tracing: DEBUG
+    org.springframework.web.client: DEBUG
+
+# Inventory Service URL
+inventory:
+  service:
+    url: ${INVENTORY_SERVICE_URL:http://localhost:8083}
+
+---
+# Docker Profile
+spring:
+  config:
+    activate:
+      on-profile: docker
+
+management:
+  zipkin:
+    tracing:
+      endpoint: http://zipkin:9411/api/v2/spans
