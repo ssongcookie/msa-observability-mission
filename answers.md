@@ -24,7 +24,7 @@ POST /api/payments/process (PaymentController)
 
 **평균 소요 시간**:
 ```
-약 3,000ms (전체 Trace 3,024ms 중 payment 구간이 3,005ms 차지)
+3,005ms (해당 Trace 기준 - 전체 3,024ms 중 payment 구간이 차지)
 ```
 
 **TraceId**:
@@ -34,9 +34,11 @@ POST /api/payments/process (PaymentController)
 
 **추가 관찰 사항**:
 ```
-- 전체 요청 중 약 30%에서 3초 지연 발생
-- 나머지는 정상 응답 (수십 ms)
 - payment 실패 시 흐름이 멈춰 inventory-service까지 도달하지 못함 (Trace: Services 2, Spans 3)
+- payment 스팬이 전체 Trace 시간의 대부분(3,005 / 3,024ms)을 차지
+- 3초 지연은 약 30% 확률로 간헐적 발생
+  (Trace 1건으로는 비율을 알 수 없어 코드 확인으로 도출:
+   PaymentController.java:34 `random.nextInt(100) < 30`)
 ```
 
 ---
@@ -55,7 +57,7 @@ POST /api/payments/process (PaymentController)
 
 **P95 응답 시간**:
 ```
-정상: 수십 ms, 지연 발생 시: 약 3,100ms
+지연 발생 시 약 3,100ms
 ```
 
 **에러율**:
@@ -168,7 +170,7 @@ payment-service가 외부 결제 게이트웨이 API를 호출할 때 응답이 
 
 ### 3-1. Metrics (Prometheus/Grafana)
 ```
-- payment p95 응답시간: 정상 수십 ms → 지연 시 약 3,100ms
+- payment p95 응답시간: 지연 발생 시 약 3,100ms
 - 에러율: 최대 약 12% (평균 5~8%)
 - 평균 RPS: 약 0.8 req/s
 ```
