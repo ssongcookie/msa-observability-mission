@@ -1,0 +1,16 @@
+===== TraceID: 6a8716bf7dba5b15b28550280a28076a =====
+----- order-service -----
+2026-08-20 15:01:19 [http-nio-8081-exec-2] INFO  [6a8716bf7dba5b15b28550280a28076a/b28550280a28076a] c.e.order.controller.OrderController - Order received - OrderId: 1628f38b-0e40-49a0-9fa9-e4959e4d970a, ProductId: PROD-001, Quantity: 2
+2026-08-20 15:01:19 [http-nio-8081-exec-2] INFO  [6a8716bf7dba5b15b28550280a28076a/b28550280a28076a] c.e.order.controller.OrderController - Calling Payment Service for OrderId: 1628f38b-0e40-49a0-9fa9-e4959e4d970a
+2026-08-20 15:01:19 [http-nio-8081-exec-2] DEBUG [6a8716bf7dba5b15b28550280a28076a/b28550280a28076a] o.s.web.client.RestTemplate - HTTP POST http://payment-service:8082/api/payments/process
+2026-08-20 15:01:19 [http-nio-8081-exec-2] DEBUG [6a8716bf7dba5b15b28550280a28076a/c783ea7e3098e7b1] o.s.web.client.RestTemplate - Accept=[application/json, application/*+json]
+2026-08-20 15:01:19 [http-nio-8081-exec-2] DEBUG [6a8716bf7dba5b15b28550280a28076a/c783ea7e3098e7b1] o.s.web.client.RestTemplate - Writing [OrderController.PaymentRequest(orderId=1628f38b-0e40-49a0-9fa9-e4959e4d970a, productId=PROD-001, quantity=2)] with org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+2026-08-20 15:01:22 [http-nio-8081-exec-2] DEBUG [6a8716bf7dba5b15b28550280a28076a/c783ea7e3098e7b1] o.s.web.client.RestTemplate - Response 500 INTERNAL_SERVER_ERROR
+2026-08-20 15:01:22 [http-nio-8081-exec-2] ERROR [6a8716bf7dba5b15b28550280a28076a/b28550280a28076a] c.e.order.controller.OrderController - Order failed - OrderId: 1628f38b-0e40-49a0-9fa9-e4959e4d970a, Error: 500 : "{"timestamp":"2026-08-20T15:01:22.959+00:00","status":500,"error":"Internal Server Error","path":"/api/payments/process"}"
+----- payment-service -----
+2026-08-20 15:01:19 [http-nio-8082-exec-9] INFO  [6a8716bf7dba5b15b28550280a28076a/228142edb75c239f] c.e.p.controller.PaymentController - Payment processing started - PaymentId: 9cc414e0-5eba-469b-a9c0-d3db70fe7ea2, OrderId: 1628f38b-0e40-49a0-9fa9-e4959e4d970a
+2026-08-20 15:01:19 [http-nio-8082-exec-9] WARN  [6a8716bf7dba5b15b28550280a28076a/228142edb75c239f] c.e.p.controller.PaymentController - SLOW PAYMENT PROCESSING - PaymentId: 9cc414e0-5eba-469b-a9c0-d3db70fe7ea2, Sleeping 3 seconds...
+2026-08-20 15:01:22 [http-nio-8082-exec-9] ERROR [6a8716bf7dba5b15b28550280a28076a/228142edb75c239f] c.e.p.controller.PaymentController - PAYMENT GATEWAY TIMEOUT - PaymentId: 9cc414e0-5eba-469b-a9c0-d3db70fe7ea2
+2026-08-20 15:01:22 [http-nio-8082-exec-9] ERROR [6a8716bf7dba5b15b28550280a28076a/228142edb75c239f] c.e.p.controller.PaymentController - Payment failed - PaymentId: 9cc414e0-5eba-469b-a9c0-d3db70fe7ea2, Error: Payment gateway timeout - External payment API not responding
+----- inventory-service -----
+(inventory 로그 없음 = 결제 실패로 재고까지 도달 못 함)
